@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>就诊指引 - 大医二院乳腺外科</title>
+    <style>
+        /* --- 提取图片风格的配色方案 --- */
+        :root {
+            --primary-blue: #2E86C1;    
+            --sky-blue: #E1F5FE;        
+            --accent-orange: #FF9800;   
+            --text-dark: #2C3E50;
+            --text-gray: #7F8C8D;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--sky-blue);
+            color: var(--text-dark);
+            padding-bottom: 40px;
+        }
+
+        /* --- 顶部固定区域 --- */
+        .header {
+            background: #fff;
+            padding: 20px 15px 15px;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* 新修改的欢迎语 */
+        .welcome-text {
+            font-size: 1rem; /* 调整了字体大小，适合手机阅读 */
+            line-height: 1.6;
+            color: var(--text-dark);
+            text-align: justify;
+            margin-bottom: 15px;
+            font-weight: 500;
+            padding: 0 5px;
+        }
+
+        .welcome-text strong {
+            color: var(--primary-blue);
+        }
+
+        .tabs {
+            display: flex;
+            background: #F0F3F4;
+            border-radius: 30px;
+            padding: 4px;
+            position: relative;
+        }
+
+        .tab-btn {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 0.95rem;
+            font-weight: bold;
+            color: var(--text-gray);
+            border: none;
+            background: transparent;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 2px 8px rgba(46, 134, 193, 0.4);
+        }
+
+        /* 巧妙的顶部阅读进度条 (不占空间) */
+        .scroll-progress-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: transparent;
+            border-radius: 0 0 20px 20px;
+            overflow: hidden;
+        }
+
+        .scroll-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--accent-orange);
+            transition: width 0.1s ease-out;
+        }
+
+        /* --- 内容容器 --- */
+        .content-section {
+            display: none; 
+            padding: 20px 15px;
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 首次治疗：沉浸式卡片设计 --- */
+        .step-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+            overflow: hidden;
+            border: 1px solid rgba(46, 134, 193, 0.1);
+        }
+
+        /* 图片包裹层，用于定位悬浮角标 */
+        .step-img-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        /* 巧妙的悬浮角标 (释放横向空间) */
+        .step-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(46, 134, 193, 0.9); /* 半透明主色调 */
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 10;
+            letter-spacing: 1px;
+        }
+
+        .step-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            aspect-ratio: 16 / 9; 
+            object-fit: cover;
+            background-color: #f8f9fa;
+        }
+
+        .step-text {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* 装饰性小竖线 */
+        .step-text::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 18px;
+            background: var(--accent-orange);
+            border-radius: 2px;
+            margin-right: 10px;
+        }
+
+        .step-text h3 {
+            font-size: 1.1rem;
+            color: var(--primary-blue);
+            line-height: 1.4;
+        }
+
+        /* 向下指引箭头 (卡片之间的连接) */
+        .down-arrow {
+            text-align: center;
+            color: var(--primary-blue);
+            opacity: 0.5;
+            margin-bottom: 25px;
+            margin-top: -10px;
+            font-size: 1.2rem;
+        }
+
+        /* --- 二次及后续治疗卡片 --- */
+        .direct-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border-top: 6px solid var(--primary-blue);
+            margin-top: 10px;
+        }
+
+        .direct-card .icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .direct-card h2 {
+            color: var(--primary-blue);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .direct-card p {
+            font-size: 1.05rem;
+            color: var(--text-dark);
+            line-height: 1.6;
+            background: #FFF3E0;
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px dashed var(--accent-orange);
+        }
+
+        .direct-card img {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部固定区域 -->
+    <div class="header">
+        <div class="welcome-text">
+            亲爱的患者朋友您好，请您按照指引示意图到<strong>乳腺外科专项治疗室</strong>等候。
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('initial')">首次治疗</button>
+            <button class="tab-btn" onclick="switchTab('subsequent')">二次及后续治疗</button>
+            <!-- 巧妙的滑动进度条 -->
+            <div class="scroll-progress-container">
+                <div class="scroll-progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 首次治疗流程 (沉浸式卡片) -->
+    <div id="initial" class="content-section active">
+        
+        <div class="step-card">
+            <div class="step-img-wrapper">
+                <div class="step-badge">第 1 步</div>
+                <img src="image/1.jpg" alt="就诊结束" class="step-img" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D\'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg\' width%3D\'100%25\' height%3D\'200\' fill%3D\'%23eee\'%3E%3Crect width%3D\'100%25\' height%3D\'100%25\'%2F%3E%3Ctext x%3D\'50%25\' y%3D\'50%25\' fill%3D\'%23999\' text-anchor%3D\'middle\' dy%3D\'.3em\'%3E图1: 1.jpg%3C%2Ftext%3E%3C%2Fsvg%3E'">
+            </div>
+            <div class="step-text"><h3>就诊结束</h3></div>
+        </div>
+        <div class="down-arrow">▼</div>
+
+        <div class="step-card">
+            <div class="step-img-wrapper">
+                <div class="step-badge">第 2 步</div>
+                <img src="image/2.jpg" alt="缴费" class="step-img" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D\'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg\' width%3D\'100%25\' height%3D\'200\' fill%3D\'%23eee\'%3E%3Crect width%3D\'100%25\' height%3D\'100%25\'%2F%3E%3Ctext x%3D\'50%25\' y%3D\'50%25\' fill%3D\'%23999\' text-anchor%3D\'middle\' dy%3D\'.3em\'%3E图2: 2.jpg%3C%2Ftext%3E%3C%2Fsvg%3E'">
+            </div>
+            <div class="step-text"><h3>缴费</h3></div>
+        </div>
+        <div class="down-arrow">▼</div>
+
+        <div class="step-card">
+            <div class="step-img-wrapper">
+                <div class="step-badge">第 3 步</div>
+                <img src="image/3.jpg" alt="到三楼连廊入口" class="step-img" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D\'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg\' width%3D\'100%25\' height%3D\'200\' fill%3D\'%23eee\'%3E%3Crect width%3D\'100%25\' height%3D\'100%25\'%2F%3E%3Ctext x%3D\'50%25\' y%3D\'50%25\' fill%3D\'%23999\' text-anchor%3D\'middle\' dy%3D\'.3em\'%3E图3: 3.jpg%3C%2Ftext%3E%3C%2Fsvg%3E'">
+            </div>
+            <div class="step-text"><h3>到三楼连廊入口</h3></div>
+        </div>
+        <div class="down-arrow">▼</div>
+
+        <div class="step-card">
+            <div class="step-img-wrapper">
+                <div class="step-badge">第 4 步</div>
+                <img src="image/4.jpg" alt="进入连廊后右转" class="step-img" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D\'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg\' width%3D\'100%25\' height%3D\'200\' fill%3D\'%23eee\'%3E%3Crect width%3D\'100%25\' height%3D\'100%25\'%2F%3E%3Ctext x%3D\'50%25\' y%3D\'50%25\' fill%3D\'%23999\' text-anchor%3D\'middle\' dy%3D\'.3em\'%3E图4: 4.jpg%3C%2Ftext%3E%3C%2Fsvg%3E'">
+            </div>
+            <div class="step-text"><h3>进入连廊后右转前往C座</h3></div>
+        </div>
+        <div class="down-arrow">▼</div>
+
+        <div class="step-card">
+            <div class="step-img-wrapper">
+                <div class="step-badge">第 5 步</div>
+                <img src="image/5.jpg" alt="经连廊进入C座" class="step-img" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D\'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg\' width%3D\'100%25\' height%3D\'200\' fill%3D\'%23eee\'%3E%3Crect width%3D\'100%25\' height%3D\'100%25\'%2F%3E%3Ctext x%3D\'50%25\' y%3D\'50%25\' fill%3D\'%23999\' text-anchor%3D\'middle\' dy%3D\'.3em\'%3E图5: 5.jpg%3C%2Ftext%3E%3C%2Fsvg%3E'">
+            </div>
+            <div class="step-text"><h3>经连廊进入C座</h3></div>
+        </div>
+        <div class="down-arrow">▼</div>
+
+        <div class="step-card">
+            <div class="step-img-wrapper">
+                <div class="step-badge">第 6 步</div>
+                <img src="image/6.jpg" alt="看到乳腺外科标牌" class="step-img" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D\'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg\' width%3D\'100%25\' height%3D\'200\' fill%3D\'%23eee\'%3E%3Crect width%3D\'100%25\' height%3D\'100%25\'%2F%3E%3Ctext x%3D\'50%25\' y%3D\'50%25\' fill%3D\'%23999\' text-anchor%3D\'middle\' dy%3D\'.3em\'%3E图6: 6.jpg%3C%2Ftext%3E%3C%2Fsvg%3E'">
+            </div>
+            <div class="step-text"><h3>电梯到达10楼后，可看到乳腺外科标牌</h3></div>
+        </div>
+        <div class="down-arrow">▼</div>
+
+        <div class="step-card">
+            <div class="step-img-wrapper">
+                <div class="step-badge">第 7 步</div>
+                <img src="image/7.jpg" alt="左转进入病房" class="step-img" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D\'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg\' width%3D\'100%25\' height%3D\'200\' fill%3D\'%23eee\'%3E%3Crect width%3D\'100%25\' height%3D\'100%25\'%2F%3E%3Ctext x%3D\'50%25\' y%3D\'50%25\' fill%3D\'%23999\' text-anchor%3D\'middle\' dy%3D\'.3em\'%3E图7: 7.jpg%3C%2Ftext%3E%3C%2Fsvg%3E'">
+            </div>
+            <div class="step-text"><h3>左转进入乳腺外科病房</h3></div>
+        </div>
+        <div class="down-arrow">▼</div>
+
+        <div class="step-card" style="margin-bottom: 0;">
+            <div class="step-img-wrapper">
+                <div class="step-badge" style="background: var(--accent-orange);">终 点</div>
+                <img src="image/8.jpg" alt="到达护士站" class="step-img" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns%3D\'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg\' width%3D\'100%25\' height%3D\'200\' fill%3D\'%23eee\'%3E%3Crect width%3D\'100%25\' height%3D\'100%25\'%2F%3E%3Ctext x%3D\'50%25\' y%3D\'50%25\' fill%3D\'%23999\' text-anchor%3D\'middle\' dy%3D\'.3em\'%3E图8: 8.jpg%3C%2Ftext%3E%3C%2Fsvg%3E'">
+            </div>
+            <div class="step-text"><h3>到达护士站报道</h3></div>
+        </div>
+
+    </div>
+
+    <!-- 二次及后续治疗 (直接导航) -->
+    <div id="subsequent" class="content-section">
+        <div class="direct-card">
+            <div class="icon">🏥</div>
+            <h2>二次及后续治疗快速指引</h2>
+            <p>无需繁杂步骤，您可以<strong>直接前往</strong>：<br><br>
+               <span style="color: var(--accent-orange); font-size: 1.4rem; font-weight: bold; letter-spacing: 1px;">C座 10楼</span><br>
+               <strong>乳腺外科护士站报道</strong>
+            </p>
+            <img src="image/8.jpg" alt="护士站" onerror="this.style.display='none'">
+        </div>
+    </div>
+
+    <script>
+        // Tab 切换逻辑
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            
+            // 切换到“二次治疗”时隐藏进度条
+            document.getElementById('progressBar').style.display = tabId === 'initial' ? 'block' : 'none';
+        }
+
+        // 监听滚动，更新顶部进度条
+        window.onscroll = function() {
+            if (document.getElementById('initial').classList.contains('active')) {
+                let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                let scrolled = (winScroll / height) * 100;
+                document.getElementById('progressBar').style.width = scrolled + "%";
+            }
+        };
+    </script>
+</body>
+</html>
